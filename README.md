@@ -1,44 +1,76 @@
 # Fake News Detection Using NLP and Machine Learning
 
-An educational machine-learning project that classifies news article text as **Real** or **Fake** using Natural Language Processing (NLP), text vectorization, and five supervised classifiers.
+[![CI](https://github.com/Hariharan2604-git/Fake-News-Detection-Using-NLP-ML/actions/workflows/ci.yml/badge.svg)](https://github.com/Hariharan2604-git/Fake-News-Detection-Using-NLP-ML/actions/workflows/ci.yml)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-blue)](https://www.python.org/)
+[![Streamlit](https://img.shields.io/badge/UI-Streamlit-FF4B4B)](https://streamlit.io/)
+
+An educational machine-learning project that classifies news article text as **Real** or **Fake** using Natural Language Processing (NLP), TF-IDF features, and five supervised classifiers.
 
 > **Important:** This is a dataset-based text classifier, not a fact-checking service. A prediction is not proof that a story is true or false. Verify important claims with reliable, independent sources.
 
 ## Project highlights
 
 - Dataset exploration and data-quality checks
-- Text cleaning, tokenization, stopword removal, and Porter stemming
-- Exploratory visualizations for class distribution, article length, frequent words, word-frequency comparison, and subject categories
+- Text normalization, tokenization, stopword removal, and Porter stemming
+- Visualizations for class distribution, article length, frequent words, word-frequency comparison, and news subjects
 - CountVectorizer and TF-IDF feature extraction
-- Stratified train/test split
+- Stratified train/test split; vectorizer fitted on training data only
 - Comparison of Logistic Regression, Multinomial Naive Bayes, Decision Tree, Random Forest, and Linear SVM
 - Accuracy, precision, recall, F1-score, classification reports, and confusion matrices
-- Interactive article prediction and Pickle model export
+- Streamlit interface for interactive local inference
+- Pickle model export, model card, architecture documentation, and preprocessing tests
+
+## Repository structure
+
+~~~text
+.
+├── Fake_News_Detection_NLP_ML.ipynb  # end-to-end training and evaluation
+├── app.py                            # Streamlit prediction interface
+├── src/
+│   ├── preprocessing.py              # shared text normalization
+│   └── model_loader.py                # trusted model bundle loader
+├── tests/
+│   └── test_preprocessing.py          # preprocessing unit tests
+├── docs/
+│   └── ARCHITECTURE.md                # Mermaid system architecture
+├── MODEL_CARD.md                      # intended use, metrics and limitations
+├── PROJECT_REPORT.md                  # academic project summary
+├── DEPLOYMENT.md                      # local app setup
+├── CONTRIBUTING.md
+└── requirements.txt
+~~~
 
 ## Dataset
 
-This project uses the [Kaggle Fake and Real News Dataset](https://www.kaggle.com/datasets/clmentbisaillon/fake-and-real-news-dataset), containing `Fake.csv` and `True.csv`.
+This project uses the [Kaggle Fake and Real News Dataset](https://www.kaggle.com/datasets/clmentbisaillon/fake-and-real-news-dataset), containing Fake.csv and True.csv.
 
-Download the dataset from Kaggle and provide both files when prompted by the notebook. Do not commit the raw CSVs unless you have checked the dataset's redistribution terms and file size.
-
-## Repository files
-
-- `Fake_News_Detection_NLP_ML.ipynb` — reproducible end-to-end notebook.
-- `PROJECT_REPORT.md` — project report summary, methodology, results recorded during the Colab run, and limitations.
-- `requirements.txt` — Python dependencies.
+Download the dataset from Kaggle or let the notebook retrieve it with KaggleHub. Do not commit the raw CSVs unless you have checked the dataset's redistribution terms and file size.
 
 ## Run the notebook
 
-Recommended: Google Colab or Jupyter Notebook with Python 3.10+.
+Recommended: Python 3.10+ in Google Colab or Jupyter Notebook.
 
 1. Clone or download this repository.
-2. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-3. Open `Fake_News_Detection_NLP_ML.ipynb`.
-4. Run cells from top to bottom and provide the Kaggle CSV files when requested. The notebook can also download the public Kaggle dataset using KaggleHub.
-5. Review the metrics produced by your own run. Results can vary with dataset versions, preprocessing, and model settings.
+2. Install dependencies: `pip install -r requirements.txt`.
+3. Open Fake_News_Detection_NLP_ML.ipynb.
+4. Run cells from top to bottom. The notebook looks for the two CSV files and can download the public Kaggle dataset with KaggleHub.
+5. Review metrics from your own run; results may vary with data and environment.
+
+## Run the Streamlit demo
+
+The app requires a model bundle created by the notebook. Model binaries are intentionally excluded from Git.
+
+1. Run the notebook through its Pickle export cell to create fake_news_model_bundle.pkl.
+2. Place that file in models/ or in the repository root.
+3. Run:
+
+~~~bash
+pip install -r requirements.txt
+python -m nltk.downloader stopwords
+streamlit run app.py
+~~~
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for details and troubleshooting.
 
 ## Results recorded in the author's Colab session
 
@@ -52,18 +84,30 @@ The reported best model was **Linear SVM**:
 | F1-score (Fake class) | 99.7485% |
 | Training time | 2.38 seconds |
 
-These are results from one random train/test split of this dataset. They should not be interpreted as real-world misinformation-detection accuracy. Publisher/topic artifacts, duplicates, and dataset bias can inflate performance. Independent, newer, source-aware and time-based evaluation is needed.
+These are results from one random train/test split of this dataset. They should not be interpreted as real-world misinformation-detection accuracy. Publisher/topic artifacts, duplicate content and dataset bias can inflate performance. Independent, newer, source-aware and time-based evaluation is needed. See [MODEL_CARD.md](MODEL_CARD.md).
 
-## Model artifacts
+## Model artifacts and security
 
-The notebook exports the best fitted pipeline and optional separate classifier/vectorizer files as `.pkl` files. Generate these by running the notebook; serialized models are environment/version-sensitive. Only load Pickle files from trusted sources.
+The notebook exports a classifier, TF-IDF vectorizer and combined bundle as Pickle files. Generate them by running the notebook. Model binaries and raw data are excluded from Git by .gitignore. Only load Pickle files generated by this project or obtained from another trusted source; Pickle deserialization can execute code.
+
+## Tests and quality checks
+
+Run locally:
+
+~~~bash
+python -m nltk.downloader stopwords
+pytest -q
+python -m compileall -q app.py src tests
+~~~
+
+A GitHub Actions workflow runs these checks on pushes and pull requests.
 
 ## Limitations and future work
 
-- The model learns associations in the training dataset; it does not reason about evidence or verify claims.
+- The model learns associations in one historical dataset; it does not reason about evidence or verify claims.
 - New topics, publishers, writing styles, satire, and multilingual content may be misclassified.
 - Dataset labels may be noisy or biased.
-- A random split may overestimate generalization if related articles or source patterns appear in both subsets.
+- A random split may overestimate generalization if related articles or source patterns occur in both subsets.
 - Future work: independent and time-based evaluation, near-duplicate auditing, publisher leakage analysis, calibrated confidence, explainability, multilingual support, and human fact-check review.
 
 ## License
